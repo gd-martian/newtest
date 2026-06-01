@@ -1,0 +1,6 @@
+{
+  "name": "Date Invitation",
+  "description": "Create, customize, and share playful, interactive date invitations with visual response tracking and email notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

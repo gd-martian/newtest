@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety catch-all: deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Validation primitives
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Dynamic schema validators to secure inputs
+    function isValidInvitation(data) {
+      return data.keys().hasAll(['dates', 'venues', 'senderEmail'])
+        && data.keys().size() <= 7
+        && data.senderEmail is string
+        && data.senderEmail.size() <= 120
+        && data.dates is list
+        && data.dates.size() > 0
+        && data.dates.size() <= 7
+        && data.venues is list
+        && data.venues.size() > 0
+        && data.venues.size() <= 20
+        && (!data.keys().hasAny(['girlName']) || (data.girlName is string && data.girlName.size() <= 100))
+        && (!data.keys().hasAny(['message']) || (data.message is string && data.message.size() <= 1000))
+        && (!data.keys().hasAny(['createdAt']) || data.createdAt is timestamp || data.createdAt is string);
+    }
+
+    function isValidResponse(data) {
+      return data.keys().hasAll(['invitationId', 'selectedDay', 'selectedVenue', 'acceptedAt'])
+        && data.keys().size() <= 6
+        && data.invitationId is string
+        && data.invitationId.size() <= 128
+        && data.selectedDay is string
+        && data.selectedDay.size() <= 100
+        && data.selectedVenue is string
+        && data.selectedVenue.size() <= 200
+        && (data.acceptedAt is timestamp || data.acceptedAt is string)
+        && (!data.keys().hasAny(['girlName']) || (data.girlName is string && data.girlName.size() <= 100))
+        && (!data.keys().hasAny(['id']) || (data.id is string && data.id.size() <= 128));
+    }
+
+    // Access control lists
+    match /invitations/{invitationId} {
+      allow get: if isValidId(invitationId);
+      allow create: if isValidId(invitationId) && isValidInvitation(incoming());
+    }
+
+    match /responses/{responseId} {
+      allow read: if true;
+      allow create: if isValidId(responseId) && isValidResponse(incoming());
+    }
+  }
+}

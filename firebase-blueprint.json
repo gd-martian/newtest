@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "invitation": {
+      "title": "Date Invitation",
+      "description": "A date invitation configured by a sender for a recipient",
+      "type": "object",
+      "properties": {
+        "girlName": {
+          "type": "string",
+          "description": "Name of the girl being asked on a date"
+        },
+        "dates": {
+          "type": "array",
+          "description": "List of available date options (Monday to Sunday)"
+        },
+        "venues": {
+          "type": "array",
+          "description": "List of venue options"
+        },
+        "senderEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Sender's email address for receiving notifications"
+        },
+        "message": {
+          "type": "string",
+          "description": "Optional custom personal message"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["dates", "venues", "senderEmail"]
+    },
+    "response": {
+      "title": "Invitation Response",
+      "description": "The acceptance response with selected day and venue",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The response unique ID"
+        },
+        "invitationId": {
+          "type": "string",
+          "description": "The matching invitation ID"
+        },
+        "girlName": {
+          "type": "string",
+          "description": "Copy of the girl's name for easy lookup"
+        },
+        "selectedDay": {
+          "type": "string",
+          "description": "The day selected by the recipient"
+        },
+        "selectedVenue": {
+          "type": "string",
+          "description": "The venue selected by the recipient"
+        },
+        "acceptedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp of acceptance"
+        }
+      },
+      "required": ["invitationId", "selectedDay", "selectedVenue", "acceptedAt"]
+    }
+  },
+  "firestore": {
+    "invitations/{invitationId}": {
+      "schema": "invitation",
+      "description": "Highly custom date invitations created by senders"
+    },
+    "responses/{responseId}": {
+      "schema": "response",
+      "description": "Completed date selections from recipients"
+    }
+  }
+}
